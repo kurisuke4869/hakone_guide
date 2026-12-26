@@ -323,6 +323,13 @@ td.tbd{color:var(--sub)}
 .esort button{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
 .esort button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
 td.hruns{font-size:14px}
+td.lg{white-space:nowrap;font-weight:700}
+td.lg a{display:inline-block;min-width:3.2em;text-align:center;padding:2px 8px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none}
+td.lg.ret a{background:var(--blue)}
+.subs{padding:4px 20px 0}
+.subs h3{font-size:17px;margin:8px 0 6px}
+.subs p{margin:0 0 6px}
+.subs small{color:var(--sub);font-size:12px;margin-left:4px}
 .hrun{display:block;white-space:nowrap;line-height:1.9}
 .hrun .mdl{padding:0 6px;font-size:13px}
 .star{color:var(--redink);font-weight:700;font-size:13px;margin-left:6px}
@@ -566,22 +573,32 @@ footer{background:var(--soft);font-size:14px;border-top:1px solid var(--line)}
   <div class="band chap"><div class="in">
     <div class="crumb"><a href="#">トップ</a></div>
     <h1>エントリー</h1>
-    <p>区間ごとに、どの大学の誰が走るか。2区のエース対決や5区の山登りに誰が来るかで、レースの見え方が変わります。チームごとの登録メンバー16人も見られます。</p>
+    <p>誰が何区を走るか。2区のエース対決や5区の山登りに誰が来るかで、レースの見え方が変わります。</p>
   </div></div>
   <div class="band"><div class="in">
-    <div class="modes" id="modes" role="group" aria-label="表示の切り替え"><button type="button" data-mode="leg">区間別</button><button type="button" data-mode="team">チーム別（登録16人）</button></div>
-    <div id="mode-leg">
+    <section id="s-legentry">
+      <h2>区間エントリー</h2>
+      <p>各校の登録16人のうち、10人が1〜10区に、残りの6人が補欠として登録されます。12月29日に発表され、当日の朝には補欠との入れ替え（当日変更）もあります。</p>
       <div class="pending" id="entrystate"></div>
-      <div class="picker" id="picker" role="group" aria-label="区間を選ぶ"></div>
-      <div id="entryview"></div>
-      <p class="note" style="margin-top:16px">当日変更で入れ替わった場合は、元の選手を取り消し線で表示します。<b class="star">注目</b>は「今年の展望」で紹介している注目選手です。大学名を押すと、その大学の登録16人を表示します。</p>
-    </div>
-    <div id="mode-team" hidden>
+      <div class="modes" id="modes" role="group" aria-label="表示の切り替え"><button type="button" data-mode="leg">区間ごと</button><button type="button" data-mode="lteam">チームごと</button></div>
+      <div id="mode-leg">
+        <div class="picker" id="picker" role="group" aria-label="区間を選ぶ"></div>
+        <div id="entryview"></div>
+      </div>
+      <div id="mode-lteam" hidden>
+        <div class="tpick" id="ltpick" role="group" aria-label="大学を選ぶ"></div>
+        <div id="lteamview"></div>
+      </div>
+      <p class="note" style="margin-top:16px">当日変更で入れ替わった場合は、元の選手を取り消し線で表示します。<b class="star">注目</b>は「今年の展望」で紹介している注目選手です。大学名を押すと、その大学の10区間をまとめて表示します。</p>
+    </section>
+    <section id="s-teamentry">
+      <h2>チームエントリー（登録16人）</h2>
+      <p>12月17日に発表された、各校の登録メンバー16人です。区間エントリーと当日変更は、この16人の中から選ばれます。</p>
       <div class="tpick" id="tpick" role="group" aria-label="大学を選ぶ"></div>
       <div id="teamview"></div>
       <details class="avgcmp"><summary>10000m上位10人の平均タイムで比べる</summary><div id="avgcmp"></div></details>
-      <p class="note" style="margin-top:16px">12月17日に発表されたチームエントリー（各校16人）をもとにしています。記録は公認の自己ベスト（発表時点）、空欄は記録なしです。<b class="capt">主将</b>はチームの主将、<b class="star">注目</b>は「今年の展望」で紹介している注目選手です。</p>
-    </div>
+      <p class="note" style="margin-top:16px">記録は公認の自己ベスト（発表時点）、空欄は記録なしです。<b class="capt">主将</b>はチームの主将、<b class="star">注目</b>は「今年の展望」で紹介している注目選手です。</p>
+    </section>
     <div class="pager" data-pager="entry"></div>
   </div></div>
 </div>
@@ -992,25 +1009,44 @@ let esort='u';
 /* 過去の箱根の出走（学年ごと）を PLAYER_RECORDS から */
 const hakoneRuns=(u,name)=>{const t=roster[u];const big3=t&&((window.PLAYER_RECORDS||{})[`${t.team}|${name}`]||{}).big3;
  if(!big3)return null;return Object.keys(big3).sort().map(g=>[g,big3[g]&&big3[g][2]]).filter(([,h])=>h)};
+/* 区間エントリーの1行ぶんの材料と表示部品（区間ごと・チームごとで共通） */
+const entryRow=(u,n,i)=>{const e=entries.find(r=>r[0]===u&&r[1]===n);
+ const r=e&&roster[u]&&roster[u].runners.find(x=>x.name===e[2]);
+ return {u,n,i,e,r,runs:e?hakoneRuns(u,e[2]):null}};
+const ttd=(v,b)=>`<td class="tt${v&&secs(v)===b?' best':''}">${v?esc(v):'—'}</td>`;
+const hrun=([g,h])=>{const op=h[4];return `<span class="hrun">${g}年 ${esc(h[0])} <span class="mdl${!op&&h[1]<=3?' m'+h[1]:''}">${op?'OP':h[1]+'位'}</span>${h[3]?'<span class="knew">区間新</span>':''}</span>`};
+const erCells=({u,e,r,runs},b10,bh)=>{
+ const runner=e?`${e[4]?`<s>${esc(e[4])}</s>`:''}${r?`<button type="button" class="ulink pname" data-runner="${esc(u)}|${esc(e[2])}">${esc(e[2])}</button>`:esc(e[2])}${starNames[e[2]]?'<span class="star">注目</span>':''}`:'—';
+ return `<td${e?'':' class="tbd"'}>${runner}</td><td>${e&&e[3]?e[3]+'年':''}</td>${e?ttd(r&&r.pb10000,b10)+ttd(r&&r.half,bh):'<td></td><td></td>'}<td class="hruns">${e?(!runs?'—':runs.length?runs.map(hrun).join(''):'<span class="note">初出走</span>'):''}</td>`};
 const renderEntry=()=>{
  const l=legs[cur-1];
  document.querySelectorAll('#picker button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===cur));
- const data=allTeams.map(([u],i)=>{const e=entries.find(r=>r[0]===u&&r[1]===cur);
-  const r=e&&roster[u]&&roster[u].runners.find(x=>x.name===e[2]);
-  return {u,i,e,r,runs:e?hakoneRuns(u,e[2]):null}});
+ const data=allTeams.map(([u],i)=>entryRow(u,cur,i));
  const b10=Math.min(...data.map(d=>secs(d.r&&d.r.pb10000))),bh=Math.min(...data.map(d=>secs(d.r&&d.r.half)));
  const key={u:d=>d.i,t10:d=>secs(d.r&&d.r.pb10000),th:d=>secs(d.r&&d.r.half)}[esort];
- const tm=(v,b)=>`<td class="tt${v&&secs(v)===b?' best':''}">${v?esc(v):'—'}</td>`;
- const run=([g,h])=>{const op=h[4];return `<span class="hrun">${g}年 ${esc(h[0])} <span class="mdl${!op&&h[1]<=3?' m'+h[1]:''}">${op?'OP':h[1]+'位'}</span>${h[3]?'<span class="knew">区間新</span>':''}</span>`};
- const rows=[...data].sort((a,b)=>key(a)-key(b)||a.i-b.i).map(({u,e,r,runs})=>{
-  const runner=e?`${e[4]?`<s>${esc(e[4])}</s>`:''}${r?`<button type="button" class="ulink pname" data-runner="${esc(u)}|${esc(e[2])}">${esc(e[2])}</button>`:esc(e[2])}${starNames[e[2]]?'<span class="star">注目</span>':''}`:'—';
-  return `<tr><td class="u" style="--c:${colorOf[u]};--g:${sw(u)}"><i></i>${roster[u]?`<button type="button" class="ulink" data-team="${esc(u)}">${esc(u)}</button>`:esc(u)}</td><td${e?'':' class="tbd"'}>${runner}</td><td>${e&&e[3]?e[3]+'年':''}</td>${e?tm(r&&r.pb10000,b10)+tm(r&&r.half,bh):'<td></td><td></td>'}<td class="hruns">${e?(!runs?'—':runs.length?runs.map(run).join(''):'<span class="note">初出走</span>'):''}</td></tr>`}).join('');
+ const rows=[...data].sort((a,b)=>key(a)-key(b)||a.i-b.i).map(d=>{const u=d.u;
+  return `<tr><td class="u" style="--c:${colorOf[u]};--g:${sw(u)}"><i></i><button type="button" class="ulink" data-lteam="${esc(u)}">${esc(u)}</button></td>${erCells(d,b10,bh)}</tr>`}).join('');
  $('entryview').innerHTML=`<div class="entryhead"><h2>${cur}区　${esc(l.tag)}</h2><span class="note">${esc(l.from)} → ${esc(l.to)}　${l.km.toFixed(1)}km</span><a href="#leg-${cur}">この区間の見どころ</a></div>
  ${entries.length?`<div class="esort" role="group" aria-label="並べ替え">並べ替え：${[['u','大学順'],['t10','10000mが速い順'],['th','ハーフが速い順']].map(([k,t])=>`<button type="button" data-esort="${k}" aria-pressed="${esort===k}">${t}</button>`).join('')}</div>`:''}
  <div class="scroll"><table class="stack"><thead><tr><th>大学</th><th>選手</th><th>学年</th><th>10000m</th><th>ハーフ</th><th>これまでの箱根</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="note">タイムはエントリー発表時の自己ベストで、赤字はこの区間を走る選手の中でいちばん速い記録。選手名を押すと、三大駅伝の成績などの詳しい情報が見られます。</p>`;
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-esort]');if(b){esort=b.dataset.esort;renderEntry()}});
+/* 区間エントリー：チームごと（1〜10区＋補欠） */
+let curLT=allTeams[0][0];
+const renderLTeam=()=>{const u=curLT,t=roster[u];
+ document.querySelectorAll('#ltpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lteam===u));
+ const data=legs.map(l=>entryRow(u,l.n,l.n));
+ const b10=Math.min(...data.map(d=>secs(d.r&&d.r.pb10000))),bh=Math.min(...data.map(d=>secs(d.r&&d.r.half)));
+ const rows=data.map(d=>`<tr><td class="lg${d.n>5?' ret':''}"><a href="#entry" data-leg="${d.n}">${d.n}区</a></td>${erCells(d,b10,bh)}</tr>`).join('');
+ const run=new Set(entries.filter(x=>x[0]===u).map(x=>x[2]));
+ const subs=t&&entries.length?t.runners.filter(r=>!run.has(r.name)):[];
+ $('lteamview').innerHTML=`<div class="teampanel" style="${uniVars(u)}"><div class="uhead"><h2>${esc(t?t.team:u)}</h2><span>${entries.length?'区間エントリー':'区間エントリーは12月29日発表'}</span></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>区間</th><th>選手</th><th>学年</th><th>10000m</th><th>ハーフ</th><th>これまでの箱根</th></tr></thead><tbody>${rows}</tbody></table></div>
+ ${subs.length?`<div class="subs"><h3>補欠</h3><p>${subs.map(r=>`<button type="button" class="ulink pname" data-runner="${esc(u)}|${esc(r.name)}">${esc(r.name)}</button><small>${r.grade}年</small>`).join('　')}</p><p class="note">補欠の選手は、当日の朝に区間の選手と入れ替わること（当日変更）があります。</p></div>`:''}
+ <p class="note">赤字はこのチームの10人の中でいちばん速い記録。区間を押すと、その区間を走る全大学の選手と比べられます。</p></div>`;
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lteam]');if(b){curLT=b.dataset.lteam;setMode('lteam');renderLTeam();if(b.closest('#entryview'))$('mode-lteam').scrollIntoView({block:'start'})}});
 
 /* ---- エントリー（チーム別・登録16人） data/team-entry.js から ---- */
 const roster={};
@@ -1038,13 +1074,14 @@ $('avgcmp').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>�
 <p class="note">各校の登録選手のうち、10000mの自己ベスト上位10人の平均（エントリー発表資料に記載の値）。チームの地力を見るひとつの目安で、箱根の結果を決めるものではありません。</p>`;
 const setMode=m=>{
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
- $('mode-leg').hidden=m!=='leg';$('mode-team').hidden=m!=='team';
+ $('mode-leg').hidden=m!=='leg';$('mode-lteam').hidden=m!=='lteam';
 };
+$('ltpick').innerHTML=allTeams.map(([u,c])=>`<button type="button" data-lteam="${esc(u)}" style="--c:${c};--g:${sw(u)}">${esc(u)}</button>`).join('');
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.mode)});
 $('picker').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.n;renderEntry()}});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-leg]');if(a){cur=+a.dataset.leg;setMode('leg');renderEntry()}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(b){curTeam=b.dataset.team;setMode('team');renderTeam();if(b.closest('#avgcmp,#entryview'))$('mode-team').scrollIntoView({block:'start'})}});
-setMode('leg');renderEntry();renderTeam();
+document.addEventListener('click',e=>{const a=e.target.closest('[data-leg]');if(a){cur=+a.dataset.leg;setMode('leg');renderEntry();if(a.closest('#teamview,#lteamview'))requestAnimationFrame(()=>$('s-legentry').scrollIntoView({block:'start'}))}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(b){curTeam=b.dataset.team;renderTeam();if(b.closest('#avgcmp'))$('teamview').scrollIntoView({block:'start'})}});
+setMode('leg');renderEntry();renderLTeam();renderTeam();
 
 /* ---- 観戦：通過時刻（前回区間賞タイムの積み上げ） ---- */
 const best=['60:28','65:09','60:08','60:01','67:16','56:48','60:54','63:45','67:38','67:31'].map(s=>{const [m,x]=s.split(':');return +m*60+ +x});
