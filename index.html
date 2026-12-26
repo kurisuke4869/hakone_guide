@@ -283,11 +283,18 @@ ol.plain li{break-inside:avoid;padding:2px 0}
 .b3 td.none{color:var(--sub)}
 .pdialog .x:hover{border-color:var(--red);color:var(--redink)}
 .pdialog .pcard{padding-right:64px}
+.pcard{--pd:clamp(16px,3vw,28px);padding:var(--pd);overflow:hidden}
+.pcard.hasu{border-top:1px solid var(--line)}
+.pcard>.uhead{margin:calc(-1*var(--pd)) calc(-1*var(--pd)) 4px;padding:var(--pd) 150px var(--pd) var(--pd)}
+.pdialog .pcard>.uhead{margin-right:-64px}
+.pdialog .pcard>.uhead::after{right:76px}
+.pcard>.uhead .who span{color:inherit;opacity:.85}
+.pcard>.uhead .leg{border-color:currentColor}
 html:has(.pdialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.pdialog[open]{animation:pop .22s ease-out}.pdialog[open]::backdrop{animation:fade .22s ease-out}}
 @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}}
 @keyframes fade{from{opacity:0}}
-@media(max-width:600px){.pdialog{width:100vw;max-height:90dvh;margin:auto 0 0;border-radius:16px 16px 0 0}.pdialog .pcard{border-radius:16px 16px 0 0;padding-right:16px}.pdialog .pcard .who{padding-right:48px}}
+@media(max-width:600px){.pdialog{width:100vw;max-height:90dvh;margin:auto 0 0;border-radius:16px 16px 0 0}.pdialog .pcard{border-radius:16px 16px 0 0;padding-right:16px}.pdialog .pcard .who{padding-right:48px}.pdialog .pcard>.uhead{margin-right:-16px;padding-right:110px}}
 .pcard{border:1px solid var(--line);border-top:8px solid var(--c);border-radius:12px;padding:clamp(16px,3vw,28px);background:var(--card)}
 .pcard .who{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
 .pcard h3{font-size:clamp(28px,4vw,40px)}
@@ -332,7 +339,17 @@ td.hruns{font-size:14px}
 .teamhead span{color:var(--sub);font-weight:700}
 td.nm b,td.nm .pname{font-size:16px}
 td.nm small{display:block;color:var(--sub);font-size:12px}
-td.tm{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.tt{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 大学の配色の帯（チーム別の見出し・選手カードの上部） */
+.uhead{position:relative;overflow:hidden;background:var(--bg2,var(--soft));color:var(--fg,var(--ink))}
+.uhead::after{content:"";position:absolute;top:-40px;right:34px;width:30px;height:260px;background:var(--g,transparent);transform:rotate(-32deg);box-shadow:0 0 0 1px rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.25)}
+.uhead>*{position:relative;z-index:1}
+.teampanel{margin:8px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--sh,var(--card)) 7%,var(--card))}
+.teampanel .uhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:16px 120px 16px 20px}
+.teampanel .uhead h2{margin:0}
+.teampanel .uhead span{font-weight:700;opacity:.85}
+.teampanel .scroll{padding:0 12px}
+.teampanel>.note{padding:0 20px 14px}
 td.best{font-weight:700;color:var(--redink)}
 .capt{display:inline-block;font-size:12px;font-weight:700;padding:0 8px;border-radius:999px;background:var(--ink);color:var(--card);margin-left:6px;vertical-align:2px}
 button.ulink{font:inherit;font-weight:700;padding:0;border:0;background:none;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
@@ -752,14 +769,17 @@ $('prizes').tBodies[0].innerHTML=prizes.map(([k,p,t,n])=>`<tr><td>${k}</td><td>$
 /* ---- 出場チーム ---- */
 /* カードの背景はシャツの色、斜めの帯は襷の色（UNI の配色を使う） */
 const lum=h=>{h=h.replace('#','');if(h.length===3)h=[...h].map(x=>x+x).join('');const v=[0,2,4].map(i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
-const card=([u,c],kind)=>{const r=lastRank[u];let j=UNI[u];
- const info=kind==='seed'?`前回 ${r}位`:(r?`前回 ${r}位から予選会を突破`:'予選会を突破して出場');
- if(!j)return `<div class="tm" style="--g:${c}"><b>${esc(u)}</b><span>${info}</span></div>`;
+/* 大学の配色を CSS 変数に：--bg2 シャツ、--g 襷、--fg 文字色、--sh シャツの単色 */
+const uniVars=u=>{let j=UNI[u];if(!j)return '';
  let bg=j.hem?`linear-gradient(160deg,${j.b} 40%,${j.hem})`:j.b;
  if(j.band)bg=`linear-gradient(0deg,transparent 0 10px,${j.band} 10px 20px,transparent 20px),${bg}`;
  const sm=j.k===j.b&&!j.ke&&!j.k2,e=j.ke||(sm?j.kf:''),w=sm?3:7;if(sm)j={...j,ke2:1};
  const g=j.k2?`linear-gradient(90deg,${j.k} 0 50%,${j.k2} 50%)`:e?`linear-gradient(90deg,${j.ke2?`${e} 0 ${w}px,`:''}${j.k} ${j.ke2?w:0}px calc(100% - ${w}px),${e} calc(100% - ${w}px))`:j.k;
- return `<div class="tm uni" style="--bg2:${bg};--g:${g};--fg:${lum(j.b)>.3?'#1a1a1a':'#fff'}"><b>${esc(u)}</b><span>${info}</span></div>`};
+ return `--bg2:${bg};--g:${g};--fg:${lum(j.b)>.3?'#1a1a1a':'#fff'};--sh:${j.b}`};
+const card=([u,c],kind)=>{const r=lastRank[u];
+ const info=kind==='seed'?`前回 ${r}位`:(r?`前回 ${r}位から予選会を突破`:'予選会を突破して出場');
+ if(!UNI[u])return `<div class="tm" style="--g:${c}"><b>${esc(u)}</b><span>${info}</span></div>`;
+ return `<div class="tm uni" style="${uniVars(u)}"><b>${esc(u)}</b><span>${info}</span></div>`};
 $('kuri').innerHTML=[['1・2区の終わり',10],['3・4区の終わり',15],['6〜9区の終わり',20]].map(([k,m])=>`<div class="bar"><span>${k}</span><div style="width:${m/20*100}%">${m}分</div></div>`).join('');
 
 /* ---- 勢力図・三大駅伝 ---- */
@@ -891,9 +911,9 @@ const openCard=(u,name)=>{
  const list=(a,fn)=>a&&a.length?`<ul>${a.map(fn).join('')}</ul>`:'<p class="note">準備中</p>';
  const jt=s=>{const m=String(s).match(/^(?:(\d+):)?(\d+):(\d+)$/);return m?`${m[1]?m[1]+'時間'+(+m[2])+'分':m[2]+'分'}${m[3]}秒`:s};
  const cell=c=>{const op=c[4];c=[c[0],c[1],jt(c[2]),c[3],c[4]];return `<td><span>${esc(c[0])}：<span class="mdl${!op&&c[1]<=3?' m'+c[1]:''}">${op?(c[1]?'（'+c[1]+'）':'OP'):c[1]+'位'}</span></span>${c[3]?'<span class="knew">区間新</span>':''}${op?'<span class="note"> 参考記録</span>':''}${c[2]?`<small>${esc(c[2])}</small>`:''}</td>`};
- $('pdetail').innerHTML=`<article class="pcard" style="--c:${pcolor(u)}">
- <div class="who"><h3>${esc(name)}</h3><span>${esc(u)}・${esc(g)}年${r?`　出身：${esc(r.school)}`:''}${r&&r.univ?`　所属：${esc(r.univ)}`:''}</span></div>
- <span class="leg">${e?`${e[1]}区にエントリー`:entries.length?'区間エントリーなし（補欠など）':'区間は12月29日発表'}</span>
+ $('pdetail').innerHTML=`<article class="pcard${UNI[u]?' hasu':''}" style="--c:${pcolor(u)};${uniVars(u)}">
+ <header class="uhead"><div class="who"><h3>${esc(name)}</h3><span>${esc(u)}・${esc(g)}年${r?`　出身：${esc(r.school)}`:''}${r&&r.univ?`　所属：${esc(r.univ)}`:''}</span></div>
+ <span class="leg">${e?`${e[1]}区にエントリー`:entries.length?'区間エントリーなし（補欠など）':'区間は12月29日発表'}</span></header>
  ${p.group&&pgroups[p.group]?`<p class="pgtag">${esc(pgroups[p.group].title)}の1人</p>${pgroups[p.group].feat?`<p>${esc(pgroups[p.group].feat)}</p>`:''}`:''}
  ${p.feat?`<h4>特徴</h4><p>${esc(p.feat)}</p>`:p.id?'<h4>特徴</h4><p class="note">紹介文は準備中です。</p>':''}
  <h4>三大駅伝の成績（区間：区間順位）</h4>${`<div class="scroll"><table class="b3"><thead><tr><th>学年＼駅伝</th><th>出雲駅伝</th><th>全日本大学駅伝</th><th>箱根駅伝</th></tr></thead><tbody>${[1,2,3,4].filter(y=>!g||y<=g).map(y=>`<tr><th>${y}年</th>${[0,1,2].map(i=>{const c=(big3[y]||[])[i];return c?cell(c):`<td class="none">${y===g&&i===2?'':'—'}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
@@ -980,7 +1000,7 @@ const renderEntry=()=>{
   return {u,i,e,r,runs:e?hakoneRuns(u,e[2]):null}});
  const b10=Math.min(...data.map(d=>secs(d.r&&d.r.pb10000))),bh=Math.min(...data.map(d=>secs(d.r&&d.r.half)));
  const key={u:d=>d.i,t10:d=>secs(d.r&&d.r.pb10000),th:d=>secs(d.r&&d.r.half)}[esort];
- const tm=(v,b)=>`<td class="tm${v&&secs(v)===b?' best':''}">${v?esc(v):'—'}</td>`;
+ const tm=(v,b)=>`<td class="tt${v&&secs(v)===b?' best':''}">${v?esc(v):'—'}</td>`;
  const run=([g,h])=>{const op=h[4];return `<span class="hrun">${g}年 ${esc(h[0])} <span class="mdl${!op&&h[1]<=3?' m'+h[1]:''}">${op?'OP':h[1]+'位'}</span>${h[3]?'<span class="knew">区間新</span>':''}</span>`};
  const rows=[...data].sort((a,b)=>key(a)-key(b)||a.i-b.i).map(({u,e,r,runs})=>{
   const runner=e?`${e[4]?`<s>${esc(e[4])}</s>`:''}${r?`<button type="button" class="ulink pname" data-runner="${esc(u)}|${esc(e[2])}">${esc(e[2])}</button>`:esc(e[2])}${starNames[e[2]]?'<span class="star">注目</span>':''}`:'—';
@@ -1004,17 +1024,17 @@ const renderTeam=()=>{
  const isU=curTeam==='関東学生連合';
  const best=k=>Math.min(...t.runners.map(r=>secs(r[k])));
  const b5=best('pb5000'),b10=best('pb10000'),bh=best('half');
- const tm=(v,b)=>`<td class="tm${v&&secs(v)===b?' best':''}">${esc(v)}</td>`;
+ const tm=(v,b)=>`<td class="tt${v&&secs(v)===b?' best':''}">${esc(v)}</td>`;
  const rows=[...t.runners].sort((a,b)=>b.grade-a.grade).map(r=>{const e=entries.find(x=>x[0]===curTeam&&x[2]===r.name);
   return `<tr><td class="nm"><button type="button" class="ulink pname" data-runner="${esc(curTeam)}|${esc(r.name)}">${esc(r.name)}</button>${r.captain?'<span class="capt">主将</span>':''}${(()=>{const pp=players.find(x=>x.name===r.name);return pp?`<button type="button" class="star ulink" data-player="${esc(pp.id)}">注目</button>`:''})()}<small>${esc(r.kana)}</small></td><td>${r.grade}年</td>${isU?`<td>${esc(r.univ||'')}</td>`:''}<td>${esc(r.school)}</td>${tm(r.pb5000,b5)}${tm(r.pb10000,b10)}${tm(r.half,bh)}<td>${e?`<a href="#entry" data-leg="${e[1]}">${e[1]}区</a>`:''}</td></tr>`}).join('');
- $('teamview').innerHTML=`<div class="teamhead" style="--c:${colorOf[curTeam]};--g:${tg(curTeam,160)}"><h2>${esc(t.team)}</h2><span>10000m上位10人の平均　${esc(t.avg10000)}</span></div>
+ $('teamview').innerHTML=`<div class="teampanel" style="${uniVars(curTeam)}"><div class="uhead"><h2>${esc(t.team)}</h2><span>10000m上位10人の平均　${esc(t.avg10000)}</span></div>
  <div class="scroll"><table class="stack"><thead><tr><th>選手</th><th>学年</th>${isU?'<th>大学</th>':''}<th>出身校</th><th>5000m</th><th>10000m</th><th>ハーフ</th><th>区間</th></tr></thead><tbody>${rows}</tbody></table></div>
- <p class="note">赤字はチーム内でいちばん速い記録。区間は12月29日の区間エントリー発表後に表示します。</p>`;
+ <p class="note">赤字はチーム内でいちばん速い記録。${entries.length?'':'区間は12月29日の区間エントリー発表後に表示します。'}</p></div>`;
  $('avgcmp').querySelectorAll('tr[data-u]').forEach(r=>r.classList.toggle('on',r.dataset.u===curTeam));
 };
 $('tpick').innerHTML=allTeams.map(([u,c])=>`<button type="button" data-team="${esc(u)}" style="--c:${c};--g:${sw(u)}">${esc(u)}</button>`).join('');
 const avgSorted=Object.entries(roster).filter(([,t])=>t.avg10000).sort((a,b)=>secs(a[1].avg10000)-secs(b[1].avg10000));
-$('avgcmp').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>順</th><th>大学</th><th>平均タイム</th></tr></thead><tbody>${avgSorted.map(([u,t],i)=>`<tr data-u="${esc(u)}"><td>${i+1}</td><td class="u" style="--c:${colorOf[u]};--g:${sw(u)}"><i></i><button type="button" class="ulink" data-team="${esc(u)}">${esc(u)}</button></td><td class="tm">${esc(t.avg10000)}</td></tr>`).join('')}</tbody></table></div>
+$('avgcmp').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>順</th><th>大学</th><th>平均タイム</th></tr></thead><tbody>${avgSorted.map(([u,t],i)=>`<tr data-u="${esc(u)}"><td>${i+1}</td><td class="u" style="--c:${colorOf[u]};--g:${sw(u)}"><i></i><button type="button" class="ulink" data-team="${esc(u)}">${esc(u)}</button></td><td class="tt">${esc(t.avg10000)}</td></tr>`).join('')}</tbody></table></div>
 <p class="note">各校の登録選手のうち、10000mの自己ベスト上位10人の平均（エントリー発表資料に記載の値）。チームの地力を見るひとつの目安で、箱根の結果を決めるものではありません。</p>`;
 const setMode=m=>{
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
