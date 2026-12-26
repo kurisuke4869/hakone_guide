@@ -323,6 +323,18 @@ td.tbd{color:var(--sub)}
 .esort button{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
 .esort button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
 td.hruns{font-size:14px}
+/* TOP：レース結果 */
+.res .winner{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;border-radius:12px;padding:18px 130px 18px 22px;margin:0 0 24px}
+.res .winner span{font-weight:700;opacity:.85}
+.res .winner b{font-family:var(--min);font-size:clamp(30px,5vw,48px);line-height:1.1}
+.res .winner small{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.res h3{margin:0 0 8px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px 40px;align-items:start}
+.rtab td.rk{font-weight:800;text-align:center;width:3em}
+.rtab tr.seed td{border-top:3px solid var(--gold)}
+.rtab small{display:inline}
+.rmore{margin-top:24px}
+.rmore summary{cursor:pointer;font-weight:700;min-height:40px}
 .etabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0 0 28px;border-bottom:3px solid var(--ink)}
 .etabs button{font:inherit;font-family:var(--min);font-size:clamp(18px,2.4vw,24px);font-weight:800;text-align:center;padding:12px 10px 10px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--soft);color:var(--sub);cursor:pointer}
 .etabs button small{display:block;font-family:var(--sans);font-size:13px;font-weight:700;margin-top:2px}
@@ -420,6 +432,7 @@ footer{background:var(--soft);font-size:14px;border-top:1px solid var(--line)}
     </div>
   </div>
   <div class="band now" id="now"></div>
+  <div class="band" id="results" hidden></div>
   <div class="band"><div class="in">
     <section class="picks">
       <h2>今年の見どころ</h2>
@@ -710,6 +723,16 @@ const updates=[['12月24日','ガイドを作成しました']];
 const entries=[
 ];
 
+/* レース結果（往路・復路が終わったら入力。null のあいだは TOP に何も出ない）
+   order = [[大学名, '時:分:秒'], ...] 順位順。関東学生連合などオープン参加は3つ目に 1
+   legs  = [[区間, 選手名, 大学名, 学年, '記録', 区間新なら1], ...] 各区間の区間賞
+   例：ouro:{order:[['青山学院','5:18:08'],['早稲田','5:18:26']],legs:[[1,'青木瑠郁','國學院',4,'1:00:28',1]]} */
+const results={
+ ouro:null,    /* 往路（1月2日） */
+ fukuro:null,  /* 復路（1月3日）：復路だけのタイムの順位と、6〜10区の区間賞 */
+ sogo:null     /* 総合（1月3日）：order のみ */
+};
+
 /* 注目選手（大学を問わず、自由に選んで追加）
    1人 = { id:'英数字の識別名', name:'選手名', u:'大学名（短い形：早稲田 など）', g:学年,
            feat:'選手の特徴（文章）',
@@ -765,6 +788,10 @@ $('log').innerHTML=updates.map(([d,t])=>`<li><time>${esc(d)}</time><span>${esc(t
  let s;
  if(d<D(2026,12,29))s={big:left,unit:'日',k:'往路まであと',h:'12月29日に区間エントリーが発表されます',p:'誰が何区を走るかが分かると、レースの見え方が一気に変わります。それまでに「箱根駅伝2027」と「今年の展望」のページを読んでおくのがおすすめです。',b:[['#basics','箱根駅伝2027'],['#outlook','今年の展望']]};
  else if(d<race)s={big:left,unit:'日',k:'往路まであと',h:has?'区間エントリーが発表されました':'まもなく区間エントリーが発表されます',p:'2区のエース対決、5区の山登りに誰が来たかをチェックしておきましょう。当日の朝には当日変更もあります。',b:[['#entry','区間別エントリー'],['#course','コース・区間']]};
+ const fin=results.sogo&&results.sogo.order&&results.sogo.order.length,half=results.ouro&&results.ouro.order&&results.ouro.order.length;
+ if(fin)s={big:'終了',unit:'',k:'第103回大会は',h:`${results.sogo.order.find(x=>!x[2])[0]}が総合優勝`,p:'総合順位、シード権を獲得した10校、各区間の区間賞をまとめました。',b:[['#results','結果を見る'],['#outlook','今年の展望']]};
+ else if(half&&d<=D(2027,1,3))s={big:'復路',unit:'',k:+d===+race?'往路が終わりました':'今日は1月3日',h:`往路優勝は${results.ouro.order.find(x=>!x[2])[0]}`,p:'往路の順位とタイム差、区間賞をまとめました。復路は1月3日8:00に芦ノ湖をスタート。この差がどう変わるかに注目です。',b:[['#results','往路の結果を見る'],['#watch','観戦ガイド']]};
+ else if(s){}
  else if(+d===+race)s={big:'往路',unit:'',k:'今日は1月2日',h:'8:00に大手町をスタート、13時過ぎに芦ノ湖でゴール',p:'朝の当日変更で走者が入れ替わることも。5区の山登りまで、先頭との差に注目です。',b:[['#watch','観戦ガイド'],['#entry','エントリー']]};
  else if(+d===+D(2027,1,3))s={big:'復路',unit:'',k:'今日は1月3日',h:'8:00に芦ノ湖をスタート、昼過ぎに大手町でゴール',p:'6区の山下りから始まり、優勝争いとシード権争いが最後まで続きます。',b:[['#watch','観戦ガイド'],['#entry','エントリー']]};
  else s={big:'終了',unit:'',k:'第103回大会は',h:'大会は終わりました',p:'結果のまとめは準備中です。',b:[['#outlook','今年の展望']]};
@@ -1092,6 +1119,31 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-leg]');if(
 document.addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(b){curTeam=b.dataset.team;renderTeam();if(b.closest('#avgcmp'))$('teamview').scrollIntoView({block:'start'})}});
 setTab('leg');setMode('leg');renderEntry();renderLTeam();renderTeam();
 
+/* ---- TOP：レース結果（results に入力があれば表示） ---- */
+{
+ const R=results,fin=R.sogo&&R.sogo.order&&R.sogo.order.length,half=R.ouro&&R.ouro.order&&R.ouro.order.length;
+ if(fin||half){
+  const sec=s=>{const p=String(s).split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]};
+  const jtm=s=>{const p=String(s).split(':');return p.length===3?`${+p[0]}時間${+p[1]}分${p[2]}秒`:`${+p[0]}分${p[1]}秒`};
+  const gap=d=>d<=0?'—':d<60?`+${d}秒`:`+${d>=3600?Math.floor(d/3600)+'時間':''}${Math.floor(d%3600/60)}分${String(d%60).padStart(2,'0')}秒`;
+  const uc=u=>`<td class="u" style="--c:${colorOf[u]||'var(--sub)'};--g:${UNI[u]?sw(u):'var(--sub)'}"><i></i>${esc(u)}</td>`;
+  const otab=(order,seed)=>{let r=0;const top=sec(order.find(x=>!x[2])[1]);
+   return `<div class="scroll"><table class="stack rtab"><thead><tr><th>順位</th><th>大学</th><th>タイム</th><th>トップとの差</th></tr></thead><tbody>${order.map(([u,t,op])=>{if(!op)r++;
+    return `<tr${seed&&!op&&r===11?' class="seed"':''}><td class="rk">${op?'OP':r}</td>${uc(u)}<td class="tt">${esc(jtm(t))}</td><td class="tt">${op?'参考記録':gap(sec(t)-top)}</td></tr>`}).join('')}</tbody></table></div>`};
+  const ltab=legs=>`<div class="scroll"><table class="stack rtab"><thead><tr><th>区間</th><th>区間賞</th><th>記録</th></tr></thead><tbody>${legs.map(([n,p,u,g,t,nw])=>`<tr><td class="lg${n>5?' ret':''}"><a href="#leg-${n}">${n}区</a></td><td><b>${esc(p)}</b><small class="note">（${esc(u)}・${g}年）</small></td><td class="tt">${esc(jtm(t))}${nw?'<span class="knew">区間新</span>':''}</td></tr>`).join('')}</tbody></table></div>`;
+  const allLegs=[...((R.ouro&&R.ouro.legs)||[]),...((R.fukuro&&R.fukuro.legs)||[])];
+  const main=fin?R.sogo.order:R.ouro.order,win=main.find(x=>!x[2])[0];
+  const el=$('results');el.hidden=false;
+  el.innerHTML=`<div class="in"><section class="res">
+   <h2>${fin?'第103回大会の結果':'往路の結果'}</h2>
+   <div class="winner uhead" style="${uniVars(win)}"><span>${fin?'総合優勝':'往路優勝'}</span><b>${esc(win)}</b><small>${esc(jtm(main.find(x=>!x[2])[1]))}</small></div>
+   <div class="rgrid"><div><h3>${fin?'総合順位':'往路順位'}</h3>${otab(main,fin)}${fin?'<p class="note">金色の線より上の10校が、来年のシード権を獲得。</p>':'<p class="note">復路は、この差のまま1月3日8:00に芦ノ湖をスタートします（トップから10分以上離れたチームは一斉スタート）。</p>'}</div>
+   <div><h3>区間賞</h3>${allLegs.length?ltab(allLegs):'<p class="note">準備中</p>'}</div></div>
+   ${fin?`<details class="rmore"><summary>往路・復路それぞれの順位</summary><div class="rgrid">${half?`<div><h3>往路</h3>${otab(R.ouro.order)}</div>`:''}${R.fukuro&&R.fukuro.order?`<div><h3>復路</h3>${otab(R.fukuro.order)}</div>`:''}</div></details>`:''}
+  </section></div>`;
+ }
+}
+
 /* ---- 観戦：通過時刻（前回区間賞タイムの積み上げ） ---- */
 const best=['60:28','65:09','60:08','60:01','67:16','56:48','60:54','63:45','67:38','67:31'].map(s=>{const [m,x]=s.split(':');return +m*60+ +x});
 const clock=sec=>{const m=Math.round(sec/60)+8*60;return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
@@ -1188,7 +1240,7 @@ const route=()=>{
  views.forEach(v=>v.hidden=v.dataset.view!==key);
  const ch=key==='leg'?'course':key;
  navs.forEach(a=>a.getAttribute('href')==='#'+ch?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- window.scrollTo(0,0);
+ if(h==='results'&&!$('results').hidden)$('results').scrollIntoView({block:'start'});else window.scrollTo(0,0);
 };
 addEventListener('hashchange',route);
 route();
