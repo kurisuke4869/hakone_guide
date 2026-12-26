@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>箱根駅伝を観よう2027</title>
-<meta name="claude:search" content="第103回箱根駅伝をもっと分かりやすく、楽しみやすくするためのガイドサイト。大会のしくみと出場チーム、今年の展望と注目選手、10区間のコース、区間別エントリー、観戦の時間の目安、用語集と名場面集をページごとに読める。トップには日付に合わせた「いま」の案内。赤い帯にコースの高低図を描いたポスター風のデザイン。駅伝観戦ガイド。">
+<meta name="claude:search" content="第103回箱根駅伝をもっと分かりやすく、楽しみやすくするためのガイドサイト。大会概要とルール、出場チーム、今年の展望と注目選手、10区間のコース、区間別エントリー、観戦の時間の目安、用語集と名場面集をページごとに読める。トップには日付に合わせた「いま」の案内。赤い帯にコースの高低図を描いたポスター風のデザイン。駅伝観戦ガイド。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
@@ -363,7 +363,7 @@ footer{background:var(--soft);font-size:14px;border-top:1px solid var(--line)}
 
 <header class="site"><div class="in">
   <a class="brand" href="#">箱根駅伝を観よう2027</a>
-  <nav class="scroll" aria-label="ページ"><a href="#basics">大会のしくみ</a><a href="#outlook">今年の展望</a><a href="#course">コース</a><a href="#entry">エントリー</a><a href="#watch">観戦ガイド</a><a href="#column">コラム</a></nav>
+  <nav class="scroll" aria-label="ページ"><a href="#basics">箱根駅伝2027</a><a href="#outlook">今年の展望</a><a href="#course">コース</a><a href="#entry">エントリー</a><a href="#watch">観戦ガイド</a><a href="#column">コラム</a></nav>
 </div></header>
 
 <main>
@@ -399,11 +399,11 @@ footer{background:var(--soft);font-size:14px;border-top:1px solid var(--line)}
       <h2>ガイドの中身</h2>
       <ul class="ways">
         <li><b>5分だけなら</b>このページと「観戦ガイド」</li>
-        <li><b>じっくり読むなら</b>「大会のしくみ」→「コース」→「今年の展望」</li>
+        <li><b>じっくり読むなら</b>「箱根駅伝2027」→「コース」→「今年の展望」</li>
         <li><b>中継を見ながら</b>「観戦ガイド」と「エントリー」</li>
       </ul>
       <div class="toc">
-        <a href="#basics"><b>大会のしくみ</b><span>大会概要、ルール、出場チーム</span></a>
+        <a href="#basics"><b>箱根駅伝2027</b><span>大会概要、ルール、出場チーム</span></a>
         <a href="#outlook"><b>今年の展望</b><span>前回大会と三大駅伝の結果、注目大学・注目選手</span></a>
         <a href="#course"><b>コース・区間</b><span>10区間それぞれの特徴と見どころ</span></a>
         <a href="#entry"><b>エントリー</b><span>区間ごとに、どの大学の誰が走るか</span></a>
@@ -418,11 +418,11 @@ footer{background:var(--soft);font-size:14px;border-top:1px solid var(--line)}
   </div></div>
 </div>
 
-<!-- ============ 大会のしくみ ============ -->
+<!-- ============ 箱根駅伝2027（大会概要・ルール・出場チーム） ============ -->
 <div data-view="basics" hidden>
   <div class="band chap"><div class="in">
     <div class="crumb"><a href="#">トップ</a></div>
-    <h1>大会のしくみ</h1>
+    <h1>箱根駅伝2027</h1>
     <p>1920年に始まり、今年で103回目。大学三大駅伝（出雲駅伝・全日本大学駅伝・箱根駅伝）の中で最も距離が長く、最も注目度の高い駅伝です。</p>
   </div></div>
   <div class="band"><div class="in">
@@ -703,7 +703,7 @@ const pgroups={
 /* ================================================== */
 
 /* ---- ページ順 ---- */
-const pages=[['basics','大会のしくみ'],['outlook','今年の展望'],['course','コース・区間'],['entry','エントリー'],['watch','観戦ガイド'],['column','コラム']];
+const pages=[['basics','箱根駅伝2027'],['outlook','今年の展望'],['course','コース・区間'],['entry','エントリー'],['watch','観戦ガイド'],['column','コラム']];
 document.querySelectorAll('[data-pager]').forEach(el=>{
  const i=pages.findIndex(c=>c[0]===el.dataset.pager),p=pages[i-1],n=pages[i+1];
  el.innerHTML=(p?`<a href="#${p[0]}"><small>← 前のページ</small>${p[1]}</a>`:`<a href="#"><small>← トップ</small>トップに戻る</a>`)+(n?`<a class="next" href="#${n[0]}"><small>次のページ →</small>${n[1]}</a>`:`<a class="next" href="#"><small>トップ →</small>トップに戻る</a>`);
@@ -717,7 +717,7 @@ $('log').innerHTML=updates.map(([d,t])=>`<li><time>${esc(d)}</time><span>${esc(t
  const left=Math.round((race-d)/864e5);
  const has=entries.length>0;
  let s;
- if(d<D(2026,12,29))s={big:left,unit:'日',k:'往路まであと',h:'12月29日に区間エントリーが発表されます',p:'誰が何区を走るかが分かると、レースの見え方が一気に変わります。それまでに大会のしくみと今年の展望を読んでおくのがおすすめです。',b:[['#basics','大会のしくみ'],['#outlook','今年の展望']]};
+ if(d<D(2026,12,29))s={big:left,unit:'日',k:'往路まであと',h:'12月29日に区間エントリーが発表されます',p:'誰が何区を走るかが分かると、レースの見え方が一気に変わります。それまでに「箱根駅伝2027」と「今年の展望」のページを読んでおくのがおすすめです。',b:[['#basics','箱根駅伝2027'],['#outlook','今年の展望']]};
  else if(d<race)s={big:left,unit:'日',k:'往路まであと',h:has?'区間エントリーが発表されました':'まもなく区間エントリーが発表されます',p:'2区のエース対決、5区の山登りに誰が来たかをチェックしておきましょう。当日の朝には当日変更もあります。',b:[['#entry','区間別エントリー'],['#course','コース・区間']]};
  else if(+d===+race)s={big:'往路',unit:'',k:'今日は1月2日',h:'8:00に大手町をスタート、13時過ぎに芦ノ湖でゴール',p:'朝の当日変更で走者が入れ替わることも。5区の山登りまで、先頭との差に注目です。',b:[['#watch','観戦ガイド'],['#entry','エントリー']]};
  else if(+d===+D(2027,1,3))s={big:'復路',unit:'',k:'今日は1月3日',h:'8:00に芦ノ湖をスタート、昼過ぎに大手町でゴール',p:'6区の山下りから始まり、優勝争いとシード権争いが最後まで続きます。',b:[['#watch','観戦ガイド'],['#entry','エントリー']]};
