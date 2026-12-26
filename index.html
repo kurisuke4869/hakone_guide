@@ -323,6 +323,11 @@ td.tbd{color:var(--sub)}
 .esort button{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
 .esort button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
 td.hruns{font-size:14px}
+.etabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0 0 28px;border-bottom:3px solid var(--ink)}
+.etabs button{font:inherit;font-family:var(--min);font-size:clamp(18px,2.4vw,24px);font-weight:800;text-align:center;padding:12px 10px 10px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--soft);color:var(--sub);cursor:pointer}
+.etabs button small{display:block;font-family:var(--sans);font-size:13px;font-weight:700;margin-top:2px}
+.etabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.etabs~section{margin-top:0}
 td.lg{white-space:nowrap;font-weight:700}
 td.lg a{display:inline-block;min-width:3.2em;text-align:center;padding:2px 8px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none}
 td.lg.ret a{background:var(--blue)}
@@ -576,6 +581,7 @@ footer{background:var(--soft);font-size:14px;border-top:1px solid var(--line)}
     <p>誰が何区を走るか。2区のエース対決や5区の山登りに誰が来るかで、レースの見え方が変わります。</p>
   </div></div>
   <div class="band"><div class="in">
+    <div class="etabs" id="etabs" role="group" aria-label="エントリーの種類"><button type="button" data-etab="leg">区間エントリー<small>10人・12月29日発表</small></button><button type="button" data-etab="team">チームエントリー<small>登録16人・12月17日発表</small></button></div>
     <section id="s-legentry">
       <h2>区間エントリー</h2>
       <p>各校の登録16人のうち、10人が1〜10区に、残りの6人が補欠として登録されます。12月29日に発表され、当日の朝には補欠との入れ替え（当日変更）もあります。</p>
@@ -591,7 +597,7 @@ footer{background:var(--soft);font-size:14px;border-top:1px solid var(--line)}
       </div>
       <p class="note" style="margin-top:16px">当日変更で入れ替わった場合は、元の選手を取り消し線で表示します。<b class="star">注目</b>は「今年の展望」で紹介している注目選手です。大学名を押すと、その大学の10区間をまとめて表示します。</p>
     </section>
-    <section id="s-teamentry">
+    <section id="s-teamentry" hidden>
       <h2>チームエントリー（登録16人）</h2>
       <p>12月17日に発表された、各校の登録メンバー16人です。区間エントリーと当日変更は、この16人の中から選ばれます。</p>
       <div class="tpick" id="tpick" role="group" aria-label="大学を選ぶ"></div>
@@ -1078,10 +1084,13 @@ const setMode=m=>{
 };
 $('ltpick').innerHTML=allTeams.map(([u,c])=>`<button type="button" data-lteam="${esc(u)}" style="--c:${c};--g:${sw(u)}">${esc(u)}</button>`).join('');
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.mode)});
+const setTab=t=>{document.querySelectorAll('#etabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.etab===t));
+ $('s-legentry').hidden=t!=='leg';$('s-teamentry').hidden=t!=='team'};
+$('etabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.etab)});
 $('picker').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.n;renderEntry()}});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-leg]');if(a){cur=+a.dataset.leg;setMode('leg');renderEntry();if(a.closest('#teamview,#lteamview'))requestAnimationFrame(()=>$('s-legentry').scrollIntoView({block:'start'}))}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-leg]');if(a){cur=+a.dataset.leg;setTab('leg');setMode('leg');renderEntry();if(a.closest('#teamview,#lteamview'))requestAnimationFrame(()=>$('etabs').scrollIntoView({block:'start'}))}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(b){curTeam=b.dataset.team;renderTeam();if(b.closest('#avgcmp'))$('teamview').scrollIntoView({block:'start'})}});
-setMode('leg');renderEntry();renderLTeam();renderTeam();
+setTab('leg');setMode('leg');renderEntry();renderLTeam();renderTeam();
 
 /* ---- 観戦：通過時刻（前回区間賞タイムの積み上げ） ---- */
 const best=['60:28','65:09','60:08','60:01','67:16','56:48','60:54','63:45','67:38','67:31'].map(s=>{const [m,x]=s.split(':');return +m*60+ +x});
